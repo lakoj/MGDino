@@ -8,10 +8,10 @@ Download the weights you need and save them in `pretrained_pth/` at the reposito
 
 | Use | Filename | Download |
 | --- | --- | --- |
-| Feature extraction and downstream segmentation | `MGDino.pth` | [Our pretrained encoder on Baidu Netdisk](https://pan.baidu.com/s/1bqfK7s7ZTT-4LdG-2KNTCw?pwd=3eqc) (extraction code `3eqc`) |
-| Self-supervised pretraining from DINOv3 | `dinov3_vitb16_pretrain_lvd1689m-73cec8be.pth` | [Meta DINOv3 weights](https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/) (ViT-B/16, LVD-1689M) |
+| Feature extraction and downstream segmentation | `MGDino.pth` | [Baidu Netdisk](https://pan.baidu.com/s/1bqfK7s7ZTT-4LdG-2KNTCw?pwd=3eqc) (extraction code `3eqc`) |
+| Self-supervised pretraining from DINOv3 | `dinov3_vitb16_pretrain_lvd1689m-73cec8be.pth` | [Meta](https://ai.meta.com/resources/models-and-libraries/dinov3-downloads/) (ViT-B/16, LVD-1689M) |
 
-The MGK400 dataset is available on [Zenodo](https://zenodo.org/records/25145855).
+The MGK400 dataset is available on [MGK400](https://zenodo.org/records/25145855).
 
 ## Environment
 
