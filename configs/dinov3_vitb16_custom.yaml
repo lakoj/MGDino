@@ -1,0 +1,129 @@
+# Domain-adaptive DINOv3 self-supervised pretraining for the released ViT-B/16 backbone.
+# Dataset paths, epoch length, checkpoint period and output path are supplied by launch_train.py.
+
+MODEL:
+  META_ARCHITECTURE: SSLMetaArch
+  DEVICE: cuda
+  DTYPE: float32
+
+compute_precision:
+  param_dtype: bf16
+  reduce_dtype: fp32
+  sharding_strategy: SHARD_GRAD_OP
+
+dino:
+  loss_weight: 1.0
+  head_n_prototypes: 16384
+  head_bottleneck_dim: 256
+  head_nlayers: 3
+  head_hidden_dim: 2048
+  koleo_loss_weight: 0.1
+
+ibot:
+  loss_weight: 1.0
+  mask_sample_probability: 0.5
+  mask_ratio_min_max: [0.1, 0.5]
+  separate_head: true
+  head_n_prototypes: 16384
+  head_bottleneck_dim: 256
+  head_nlayers: 3
+  head_hidden_dim: 2048
+
+# MGDino Bi-Axis Masking. The mask count still follows ibot.mask_ratio_min_max;
+# these parameters only control how that count is arranged along anatomical axes.
+mba:
+  enabled: true
+  coherence_threshold: 0.15
+  line_length_min: 3
+  line_length_max: 9
+  line_width: 1
+  longitudinal_fraction: 0.5
+  structure_smoothing: 5
+
+# MGDino Adaptive Appearance Transfer. Each local crop uses a different image
+# in the same mini-batch as its statistics reference and randomly selects one
+# of appearance, illumination, or sharpness transfer.
+taa:
+  enabled: true
+  probability: 1.0
+  illumination_kernel_size: 15
+  illumination_sigma: 3.0
+  sharpness_alpha: 1.0
+  sharpness_sigma_max: 2.0
+  eps: 0.000001
+
+train:
+  batch_size_per_gpu: 4
+  dataset_path: ImageFolder:root=../dataset
+  num_workers: 4
+  OFFICIAL_EPOCH_LENGTH: 134
+  checkpointing: true
+  checkpointing_full: false
+  compile: false
+  cudagraphs: false
+  sharded_eval_checkpoint: false
+  cache_dataset: false
+
+student:
+  arch: vit_base
+  patch_size: 16
+  drop_path_rate: 0.1
+  layerscale: 1.0e-05
+  pretrained_weights: pretrained_pth/dinov3_vitb16_pretrain_lvd1689m-73cec8be.pth
+  ffn_layer: mlp
+  ffn_ratio: 4.0
+  qkv_bias: true
+  proj_bias: true
+  ffn_bias: true
+  norm_layer: layernormbf16
+  n_storage_tokens: 4
+  mask_k_bias: true
+  in_chans: 3
+  pos_embed_type: rope
+  pos_embed_rope_base: 100.0
+  pos_embed_rope_normalize_coords: separate
+  pos_embed_rope_rescale_coords: 2
+  pos_embed_rope_dtype: fp32
+
+teacher:
+  momentum_teacher: 0.994
+  final_momentum_teacher: 1.0
+  warmup_teacher_temp: 0.04
+  teacher_temp: 0.07
+  warmup_teacher_temp_epochs: 10
+
+optim:
+  epochs: 100
+  optimizer: adamw
+  lr: 0.0002
+  min_lr: 0.000001
+  warmup_epochs: 10
+  weight_decay: 0.04
+  weight_decay_end: 0.2
+  clip_grad: 3.0
+  freeze_last_layer_epochs: 1
+  scaling_rule: sqrt_wrt_1024
+  patch_embed_lr_mult: 0.2
+  layerwise_decay: 0.9
+  multi_tensor_optim: true
+
+crops:
+  global_crops_scale: [0.4, 1.0]
+  global_crops_size: 224
+  local_crops_number: 4
+  local_crops_scale: [0.1, 0.4]
+  local_crops_size: 96
+  horizontal_flips: true
+  rgb_mean: [0.485, 0.456, 0.406]
+  rgb_std: [0.229, 0.224, 0.225]
+
+evaluation:
+  # launch_train.py changes this to the final iteration, producing one consolidated teacher checkpoint.
+  eval_period_iterations: 13400
+
+checkpointing:
+  period: 670
+  max_to_keep: 3
+  save_backbone_pth: true
+  backbone_pth_max_to_keep: 3
+  keep_every: 99999999999999999

@@ -1,0 +1,9 @@
+# Install a CUDA build of torch/torchvision appropriate for the training server first.
+torch>=2.7
+torchvision>=0.22
+omegaconf>=2.3
+submitit>=1.5
+termcolor>=2.4
+torchmetrics>=1.4
+Pillow>=10
+numpy>=1.26
